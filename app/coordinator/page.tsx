@@ -1,13 +1,18 @@
+
 import { requireRole } from "@/lib/permissions";
 import { logout } from "@/app/login/actions";
+import { getAllLoanRequests } from "@/lib/loanRequests";
+import RequestDecision from "@/components/coordinator/RequestDecision";
 
 // Coordinator dashboard.
 export default async function CoordinatorPage() {
   const session = await requireRole("Coordinator");
+  const requests = await getAllLoanRequests();
 
   return (
     <main className="min-h-screen bg-slate-50 px-6 py-12">
       <div className="mx-auto max-w-6xl">
+        {/* Dashboard heading */}
         <p className="text-sm font-bold uppercase tracking-wider text-blue-800">
           Campus AV Services
         </p>
@@ -20,15 +25,18 @@ export default async function CoordinatorPage() {
           Welcome, {session.username}. Manage equipment loan requests
           and coordinate campus equipment availability.
         </p>
+
+        {/* Logout button */}
         <form action={logout} className="mt-6">
-            <button
-                type="submit"
-                className="rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-700"
-            >
-                Logout
-            </button>
+          <button
+            type="submit"
+            className="rounded-lg bg-slate-900 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-slate-700"
+          >
+            Logout
+          </button>
         </form>
 
+        {/* Dashboard summary cards */}
         <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
             <h2 className="text-lg font-bold text-slate-900">
@@ -57,6 +65,78 @@ export default async function CoordinatorPage() {
             </p>
           </div>
         </div>
+
+        {/* All loan requests */}
+        <section className="mt-12">
+          <h2 className="text-2xl font-bold text-slate-950">
+            All Loan Requests
+          </h2>
+
+          <p className="mt-2 text-slate-600">
+            Review equipment requests submitted by students and staff.
+          </p>
+
+          <div className="mt-6 space-y-4">
+            {requests.length === 0 ? (
+              <div className="rounded-xl border border-slate-200 bg-white p-6 text-slate-600">
+                No loan requests have been submitted yet.
+              </div>
+            ) : (
+              requests.map((request) => (
+                <div
+                  key={request.id}
+                  className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
+                >
+                  {/* Request heading and status */}
+                  <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div>
+                      <h3 className="text-lg font-bold text-slate-900">
+                        {request.equipment_name}
+                      </h3>
+
+                      <p className="mt-1 text-sm text-slate-600">
+                        Tracking Code: {request.tracking_code}
+                      </p>
+                    </div>
+
+                    <span className="rounded-full bg-amber-100 px-3 py-1 text-sm font-semibold text-amber-800">
+                      {request.status}
+                    </span>
+                  </div>
+
+                  {/* Request details */}
+                  <div className="mt-5 grid gap-4 sm:grid-cols-2">
+                    <p className="text-sm text-slate-700">
+                      <strong>Requester:</strong> {request.requester_name}
+                    </p>
+
+                    <p className="text-sm text-slate-700">
+                      <strong>Department:</strong> {request.department}
+                    </p>
+
+                    <p className="text-sm text-slate-700">
+                      <strong>Quantity:</strong> {request.quantity}
+                    </p>
+
+                    <p className="text-sm text-slate-700">
+                      <strong>Dates:</strong> {request.needed_from} to {request.needed_until}
+                    </p>
+
+                    <p className="text-sm text-slate-700 sm:col-span-2">
+                      <strong>Purpose:</strong> {request.purpose}
+                    </p>
+                  </div>
+
+                  {/* Approve and deny controls */}
+                  <RequestDecision
+                    requestId={request.id}
+                    status={request.status}
+                  />
+                </div>
+              ))
+            )}
+          </div>
+        </section>
       </div>
     </main>
   );
