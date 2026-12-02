@@ -1,18 +1,35 @@
 
+import { Suspense } from "react";
 import { requireRole } from "@/lib/permissions";
 import { logout } from "@/app/login/actions";
 import { getAllLoanRequests } from "@/lib/loanRequests";
 import RequestDecision from "@/components/coordinator/RequestDecision";
 
 // Coordinator dashboard.
-export default async function CoordinatorPage() {
+export default function CoordinatorPage() {
+  return (
+    <Suspense
+      fallback={
+        <main className="min-h-screen bg-slate-50 px-6 py-12">
+          <div className="mx-auto max-w-6xl">
+            Loading Coordinator Dashboard...
+          </div>
+        </main>
+      }
+    >
+      <CoordinatorContent />
+    </Suspense>
+  );
+}
+
+// Load protected Coordinator data inside Suspense.
+async function CoordinatorContent() {
   const session = await requireRole("Coordinator");
   const requests = await getAllLoanRequests();
 
   return (
     <main className="min-h-screen bg-slate-50 px-6 py-12">
       <div className="mx-auto max-w-6xl">
-        {/* Dashboard heading */}
         <p className="text-sm font-bold uppercase tracking-wider text-blue-800">
           Campus AV Services
         </p>
@@ -26,7 +43,6 @@ export default async function CoordinatorPage() {
           and coordinate campus equipment availability.
         </p>
 
-        {/* Logout button */}
         <form action={logout} className="mt-6">
           <button
             type="submit"
@@ -87,7 +103,6 @@ export default async function CoordinatorPage() {
                   key={request.id}
                   className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
                 >
-                  {/* Request heading and status */}
                   <div className="flex flex-wrap items-start justify-between gap-4">
                     <div>
                       <h3 className="text-lg font-bold text-slate-900">
@@ -104,7 +119,6 @@ export default async function CoordinatorPage() {
                     </span>
                   </div>
 
-                  {/* Request details */}
                   <div className="mt-5 grid gap-4 sm:grid-cols-2">
                     <p className="text-sm text-slate-700">
                       <strong>Requester:</strong> {request.requester_name}
@@ -127,7 +141,6 @@ export default async function CoordinatorPage() {
                     </p>
                   </div>
 
-                  {/* Approve and deny controls */}
                   <RequestDecision
                     requestId={request.id}
                     status={request.status}
