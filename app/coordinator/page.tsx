@@ -1,9 +1,11 @@
-
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { requireRole } from "@/lib/permissions";
 import { logout } from "@/app/login/actions";
 import { getAllLoanRequests } from "@/lib/loanRequests";
+import { isApiEnabled } from "@/lib/settings";
 import RequestDecision from "@/components/coordinator/RequestDecision";
+import ApiSettings from "@/components/ApiSettings";
 
 // Coordinator dashboard.
 export default function CoordinatorPage() {
@@ -24,8 +26,11 @@ export default function CoordinatorPage() {
 
 // Load protected Coordinator data inside Suspense.
 async function CoordinatorContent() {
+  await connection();
+
   const session = await requireRole("Coordinator");
   const requests = await getAllLoanRequests();
+  const apiEnabled = isApiEnabled();
 
   return (
     <main className="min-h-screen bg-slate-50 px-6 py-12">
@@ -81,6 +86,11 @@ async function CoordinatorContent() {
             </p>
           </div>
         </div>
+
+        {/* Public API settings */}
+        <section className="mt-10">
+          <ApiSettings initialEnabled={apiEnabled} />
+        </section>
 
         {/* All loan requests */}
         <section className="mt-12">

@@ -4,6 +4,7 @@
 import { revalidatePath } from "next/cache";
 import db from "@/lib/db";
 import { requireRole } from "@/lib/permissions";
+import { setApiEnabled } from "@/lib/settings";
 
 // Approve or deny a pending equipment loan request.
 export async function decideLoanRequest(
@@ -53,11 +54,7 @@ export async function decideLoanRequest(
       `UPDATE loan_requests
        SET status = ?, decision_reason = ?
        WHERE id = ? AND status = 'Pending'`
-    ).run(
-      decision,
-      cleanReason || null,
-      requestId
-    );
+    ).run(decision, cleanReason || null, requestId);
 
     db.prepare(
       `INSERT INTO request_status_history (
@@ -90,6 +87,38 @@ export async function decideLoanRequest(
     return {
       success: false,
       message: "Unable to process this request. Please try again.",
+    };
+  }
+}
+
+// Enable or disable the public equipment API.
+export async function updateApiSetting(enabled: boolean) {
+  // Only Coordinators can change this setting.
+  await requireRole("Coordinator");
+
+  // Validate the submitted value.
+  if (typeof enabled !== "boolean") {
+    return {
+      success: false,
+      message: "Invalid API setting.",
+    };
+  }
+
+  try {
+    setApiEnabled(enabled);
+
+    revalidatePath("/coordinator");
+
+    return {
+      success: true,
+      message: enabled
+        ? "Equipment API enabled successfully."
+        : "Equipment API disabled successfully.",
+    };
+  } catch {
+    return {
+      success: false,
+      message: "Unable to update the API setting. Please try again.",
     };
   }
 }
