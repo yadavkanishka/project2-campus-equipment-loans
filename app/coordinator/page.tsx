@@ -1,3 +1,4 @@
+
 import { connection } from "next/server";
 import { Suspense } from "react";
 import { requireRole } from "@/lib/permissions";
@@ -129,6 +130,21 @@ async function CoordinatorContent() {
                     </span>
                   </div>
 
+                  {/* Potential equipment conflict warning */}
+                  {request.has_potential_conflict && (
+                    <div className="mt-5 rounded-lg border border-amber-300 bg-amber-50 p-4">
+                      <p className="font-semibold text-amber-900">
+                        Potential booking conflict
+                      </p>
+
+                      <p className="mt-1 text-sm text-amber-800">
+                        Another pending or active request exists for this
+                        equipment during an overlapping date range.
+                        Please review both requests before making a decision.
+                      </p>
+                    </div>
+                  )}
+
                   <div className="mt-5 grid gap-4 sm:grid-cols-2">
                     <p className="text-sm text-slate-700">
                       <strong>Requester:</strong> {request.requester_name}
@@ -143,7 +159,8 @@ async function CoordinatorContent() {
                     </p>
 
                     <p className="text-sm text-slate-700">
-                      <strong>Dates:</strong> {request.needed_from} to {request.needed_until}
+                      <strong>Dates:</strong> {request.needed_from} to{" "}
+                      {request.needed_until}
                     </p>
 
                     <p className="text-sm text-slate-700 sm:col-span-2">
