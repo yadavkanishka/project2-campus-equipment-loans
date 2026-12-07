@@ -1,5 +1,5 @@
 "use client";
-
+import Link from "next/link";
 import { useState } from "react";
 import type { Equipment } from "@/lib/equipment";
 import type { LoanRequestInput } from "@/lib/types";
@@ -211,19 +211,29 @@ export default function RequestForm({ equipment }: RequestFormProps) {
                 </ul>
             </div>
             )}
-        {submissionMessage && (
+        
+          {submissionMessage && (
             <div className="rounded-lg border border-green-200 bg-green-50 p-4">
-                <p className="font-semibold text-green-800">
+              <p className="font-semibold text-green-800">
                 {submissionMessage}
-                </p>
+              </p>
 
-                {trackingCode && (
-                <p className="mt-2 text-sm text-green-800">
+              {trackingCode && (
+                <div className="mt-3">
+                  <p className="text-sm text-green-800">
                     Your tracking code: <strong>{trackingCode}</strong>
-                </p>
-                )}
+                  </p>
+
+                  <Link
+                    href={`/status/${encodeURIComponent(trackingCode)}`}
+                    className="mt-3 inline-block font-semibold text-blue-800 underline hover:text-blue-900"
+                  >
+                    Track Your Request →
+                  </Link>
+                </div>
+              )}
             </div>
-            )}
+          )}
 
         <button
             type="submit"

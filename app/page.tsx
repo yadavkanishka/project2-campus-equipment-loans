@@ -38,9 +38,10 @@ export default async function Home() {
   const equipment = await getActiveEquipment();
   return (
     <main className="min-h-screen bg-slate-50 text-slate-900">
+      
       {/* Navigation */}
       <header className="border-b border-slate-200 bg-white">
-        <nav className="mx-auto flex max-w-7xl items-center justify-between px-6 py-5">
+        <nav className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-6 py-5">
           <Link href="/" className="flex items-center gap-3">
             <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-blue-900 text-xl text-white">
               AV
@@ -67,21 +68,25 @@ export default async function Home() {
               How It Works
             </Link>
           </div>
-          <Link href="/track" className="hover:text-blue-800">
-            Track Request
-          </Link>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+            <Link
+              href="/status"
+              className="rounded-lg px-2 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 sm:px-3 sm:text-sm"
+            >
+              Track Request
+            </Link>
+
             <Link
               href="/login"
-              className="hidden rounded-lg px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100 sm:block"
+              className="rounded-lg px-2 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 sm:px-4 sm:text-sm"
             >
               Staff Login
             </Link>
 
             <Link
               href="/request"
-              className="rounded-lg bg-blue-900 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-blue-800"
+              className="rounded-lg bg-blue-900 px-3 py-2.5 text-xs font-semibold text-white transition hover:bg-blue-800 sm:px-4 sm:text-sm"
             >
               Request Equipment
             </Link>
@@ -106,8 +111,8 @@ export default async function Home() {
               Browse available campus AV equipment, submit a loan request,
               and keep track of your equipment loan in one convenient place.
             </p>
-
-            <div className="mt-9 flex flex-wrap gap-4">
+          
+            <div className="mt-9 flex flex-wrap items-center gap-4">
               <Link
                 href="/request"
                 className="rounded-lg bg-blue-900 px-6 py-3.5 font-semibold text-white shadow-sm transition hover:bg-blue-800"
@@ -121,14 +126,14 @@ export default async function Home() {
               >
                 Browse Equipment
               </Link>
+              
+              <Link
+                href="/status"
+                className="rounded-lg border border-slate-300 bg-white px-6 py-3.5 font-semibold text-slate-700 transition hover:bg-slate-50"
+              >
+                Track My Request
+              </Link>
             </div>
-
-            <Link
-              href="/track"
-              className="rounded-lg border border-slate-300 bg-white px-6 py-3.5 font-semibold text-slate-700 transition hover:bg-slate-50"
-            >
-              Track My Request
-            </Link>
 
             <div className="mt-10 flex flex-wrap gap-8 border-t border-slate-200 pt-7">
               <div>
