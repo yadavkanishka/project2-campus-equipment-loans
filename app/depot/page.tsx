@@ -1,4 +1,4 @@
-
+import { connection } from "next/server";
 import { Suspense } from "react";
 import { requireRole } from "@/lib/permissions";
 import { logout } from "@/app/login/actions";
@@ -25,6 +25,9 @@ export default function DepotPage() {
 
 // Load protected Depot Staff data inside Suspense.
 async function DepotContent() {
+  // Wait for a real request before checking the user's session.
+  await connection();
+
   const session = await requireRole("Depot Staff");
   const requests = await getDepotLoanRequests();
 
