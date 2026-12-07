@@ -67,6 +67,9 @@ export default async function Home() {
               How It Works
             </Link>
           </div>
+          <Link href="/track" className="hover:text-blue-800">
+            Track Request
+          </Link>
 
           <div className="flex items-center gap-3">
             <Link
@@ -119,6 +122,13 @@ export default async function Home() {
                 Browse Equipment
               </Link>
             </div>
+
+            <Link
+              href="/track"
+              className="rounded-lg border border-slate-300 bg-white px-6 py-3.5 font-semibold text-slate-700 transition hover:bg-slate-50"
+            >
+              Track My Request
+            </Link>
 
             <div className="mt-10 flex flex-wrap gap-8 border-t border-slate-200 pt-7">
               <div>
