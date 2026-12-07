@@ -126,9 +126,26 @@ async function CoordinatorContent() {
                       </p>
                     </div>
 
-                    <span className="rounded-full bg-amber-100 px-3 py-1 text-sm font-semibold text-amber-800">
+                    <span
+                      className={`rounded-full px-3 py-1 text-sm font-semibold ${
+                        request.status === "Pending"
+                          ? "bg-amber-100 text-amber-800"
+                          : request.status === "Approved"
+                          ? "bg-green-100 text-green-800"
+                          : request.status === "Denied"
+                          ? "bg-red-100 text-red-800"
+                          : request.status === "Picked Up"
+                          ? "bg-blue-100 text-blue-800"
+                          : request.status === "Returned"
+                          ? "bg-purple-100 text-purple-800"
+                          : request.status === "Overdue"
+                          ? "bg-rose-100 text-rose-800"
+                          : "bg-slate-100 text-slate-800"
+                      }`}
+                    >
                       {request.status}
                     </span>
+
                   </div>
 
                   {/* Potential equipment conflict warning */}
