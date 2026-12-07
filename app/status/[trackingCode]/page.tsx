@@ -2,6 +2,7 @@
 import db from "@/lib/db";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import type { TrackingLoanRequest } from "@/lib/types";
 
 interface TrackingPageProps {
   params: Promise<{
@@ -70,7 +71,7 @@ async function TrackingDetails({ params }: TrackingPageProps) {
       JOIN equipment e ON lr.equipment_id = e.id
       WHERE lr.tracking_code = ?`
     )
-    .get(trackingCode) as LoanRequest | undefined;
+    .get(trackingCode) as TrackingLoanRequest | undefined;
 
   if (!request) {
     notFound();

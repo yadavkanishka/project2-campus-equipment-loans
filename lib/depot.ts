@@ -1,17 +1,12 @@
 
 import db from "./db";
+import type { LoanRequestBase } from "./types";
 
 // Define the information needed by the Depot Staff dashboard.
-export interface DepotLoanRequest {
+// Depot Staff request information.
+export interface DepotLoanRequest extends LoanRequestBase {
   id: number;
-  tracking_code: string;
-  requester_name: string;
   department: string;
-  equipment_name: string;
-  quantity: number;
-  needed_from: string;
-  needed_until: string;
-  status: string;
 }
 
 // Retrieve requests that are approved or awaiting return.

@@ -1,18 +1,12 @@
-
 import db from "./db";
+import type { LoanRequestBase } from "./types";
 
 // Define the structure of a loan request.
-export interface LoanRequestRecord {
+// Coordinator request information, including conflict detection.
+export interface LoanRequestRecord extends LoanRequestBase {
   id: number;
-  tracking_code: string;
-  requester_name: string;
   department: string;
-  equipment_name: string;
-  quantity: number;
   purpose: string;
-  needed_from: string;
-  needed_until: string;
-  status: string;
   decision_reason: string | null;
   created_at: string;
   has_potential_conflict: boolean;
