@@ -32,8 +32,11 @@ async function DepotContent() {
     (request) => request.status === "Approved"
   );
 
-  const pickedUpRequests = requests.filter(
-    (request) => request.status === "Picked Up"
+  // Include both Picked Up and Overdue requests.
+  const returnRequests = requests.filter(
+    (request) =>
+      request.status === "Picked Up" ||
+      request.status === "Overdue"
   );
 
   return (
@@ -67,9 +70,11 @@ async function DepotContent() {
             <h2 className="text-lg font-bold text-slate-900">
               Approved for Pickup
             </h2>
+
             <p className="mt-3 text-3xl font-bold text-blue-800">
               {approvedRequests.length}
             </p>
+
             <p className="mt-2 text-sm text-slate-600">
               Requests waiting for equipment pickup.
             </p>
@@ -77,13 +82,15 @@ async function DepotContent() {
 
           <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
             <h2 className="text-lg font-bold text-slate-900">
-              Awaiting Return
+              Awaiting Return / Overdue
             </h2>
+
             <p className="mt-3 text-3xl font-bold text-blue-800">
-              {pickedUpRequests.length}
+              {returnRequests.length}
             </p>
+
             <p className="mt-2 text-sm text-slate-600">
-              Equipment currently checked out.
+              Equipment currently checked out or overdue.
             </p>
           </div>
         </div>
@@ -114,6 +121,7 @@ async function DepotContent() {
                       <h3 className="text-lg font-bold text-slate-900">
                         {request.equipment_name}
                       </h3>
+
                       <p className="mt-1 text-sm text-slate-600">
                         Tracking Code: {request.tracking_code}
                       </p>
@@ -126,16 +134,22 @@ async function DepotContent() {
 
                   <div className="mt-5 grid gap-3 sm:grid-cols-2">
                     <p className="text-sm text-slate-700">
-                      <strong>Requester:</strong> {request.requester_name}
+                      <strong>Requester:</strong>{" "}
+                      {request.requester_name}
                     </p>
+
                     <p className="text-sm text-slate-700">
-                      <strong>Department:</strong> {request.department}
+                      <strong>Department:</strong>{" "}
+                      {request.department}
                     </p>
+
                     <p className="text-sm text-slate-700">
                       <strong>Quantity:</strong> {request.quantity}
                     </p>
+
                     <p className="text-sm text-slate-700">
-                      <strong>Loan dates:</strong> {request.needed_from} to {request.needed_until}
+                      <strong>Loan dates:</strong>{" "}
+                      {request.needed_from} to {request.needed_until}
                     </p>
                   </div>
 
@@ -153,40 +167,61 @@ async function DepotContent() {
           </h2>
 
           <p className="mt-2 text-slate-600">
-            Review equipment that has been picked up and is awaiting return.
+            Review equipment that has been picked up or is overdue
+            and awaiting return.
           </p>
 
           <div className="mt-6 space-y-4">
-            {pickedUpRequests.length === 0 ? (
+            {returnRequests.length === 0 ? (
               <div className="rounded-xl border border-slate-200 bg-white p-6 text-slate-600">
                 No equipment is currently awaiting return.
               </div>
             ) : (
-              pickedUpRequests.map((request) => (
+              returnRequests.map((request) => (
                 <div
                   key={request.id}
                   className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm"
                 >
-                  <h3 className="text-lg font-bold text-slate-900">
-                    {request.equipment_name}
-                  </h3>
+                  <div className="flex flex-wrap items-start justify-between gap-4">
+                    <div>
+                      <h3 className="text-lg font-bold text-slate-900">
+                        {request.equipment_name}
+                      </h3>
 
-                  <p className="mt-1 text-sm text-slate-600">
-                    Tracking Code: {request.tracking_code}
-                  </p>
+                      <p className="mt-1 text-sm text-slate-600">
+                        Tracking Code: {request.tracking_code}
+                      </p>
+                    </div>
+
+                    <span
+                      className={`rounded-full px-3 py-1 text-sm font-semibold ${
+                        request.status === "Overdue"
+                          ? "bg-red-100 text-red-800"
+                          : "bg-amber-100 text-amber-800"
+                      }`}
+                    >
+                      {request.status}
+                    </span>
+                  </div>
 
                   <div className="mt-5 grid gap-3 sm:grid-cols-2">
                     <p className="text-sm text-slate-700">
-                      <strong>Requester:</strong> {request.requester_name}
+                      <strong>Requester:</strong>{" "}
+                      {request.requester_name}
                     </p>
+
                     <p className="text-sm text-slate-700">
-                      <strong>Department:</strong> {request.department}
+                      <strong>Department:</strong>{" "}
+                      {request.department}
                     </p>
+
                     <p className="text-sm text-slate-700">
                       <strong>Quantity:</strong> {request.quantity}
                     </p>
+
                     <p className="text-sm text-slate-700">
-                      <strong>Return date:</strong> {request.needed_until}
+                      <strong>Return date:</strong>{" "}
+                      {request.needed_until}
                     </p>
                   </div>
 

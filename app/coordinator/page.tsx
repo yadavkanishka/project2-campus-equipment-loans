@@ -7,6 +7,7 @@ import { getAllLoanRequests } from "@/lib/loanRequests";
 import { isApiEnabled } from "@/lib/settings";
 import RequestDecision from "@/components/coordinator/RequestDecision";
 import ApiSettings from "@/components/ApiSettings";
+import OverdueButton from "@/components/coordinator/OverdueButton";
 
 // Coordinator dashboard.
 export default function CoordinatorPage() {
@@ -131,7 +132,8 @@ async function CoordinatorContent() {
                   </div>
 
                   {/* Potential equipment conflict warning */}
-                  {request.has_potential_conflict && (
+                  {Boolean(request.has_potential_conflict) &&
+                   (
                     <div className="mt-5 rounded-lg border border-amber-300 bg-amber-50 p-4">
                       <p className="font-semibold text-amber-900">
                         Potential booking conflict
@@ -144,6 +146,7 @@ async function CoordinatorContent() {
                       </p>
                     </div>
                   )}
+                  
 
                   <div className="mt-5 grid gap-4 sm:grid-cols-2">
                     <p className="text-sm text-slate-700">
@@ -172,6 +175,12 @@ async function CoordinatorContent() {
                     requestId={request.id}
                     status={request.status}
                   />
+                  {request.status === "Picked Up" && (
+                    <OverdueButton
+                      requestId={request.id}
+                      neededUntil={request.needed_until}
+                    />
+                  )}
                 </div>
               ))
             )}

@@ -30,7 +30,7 @@ export async function getDepotLoanRequests(): Promise<DepotLoanRequest[]> {
         lr.status
       FROM loan_requests lr
       JOIN equipment e ON lr.equipment_id = e.id
-      WHERE lr.status IN ('Approved', 'Picked Up')
+      WHERE lr.status IN ('Approved', 'Picked Up', 'Overdue')
       ORDER BY lr.needed_from ASC`
     )
     .all() as DepotLoanRequest[];

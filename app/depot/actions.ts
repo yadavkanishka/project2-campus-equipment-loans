@@ -103,111 +103,116 @@ export async function recordPickup(requestId: number) {
 }
 
 // Record equipment return by Depot Staff.
+// Both Picked Up and Overdue equipment can be returned.
 export async function recordReturn(
-    requestId: number,
-    notes: string
+  requestId: number,
+  notes: string
+) {
+  const session = await requireRole("Depot Staff");
+
+  if (
+    !Number.isInteger(requestId) ||
+    requestId < 1 ||
+    typeof notes !== "string" ||
+    notes.trim().length > 500
   ) {
-    const session = await requireRole("Depot Staff");
-  
-    if (
-      !Number.isInteger(requestId) ||
-      requestId < 1 ||
-      typeof notes !== "string" ||
-      notes.trim().length > 500
-    ) {
-      return {
-        success: false,
-        message: "Invalid return information.",
-      };
-    }
-  
-    const request = db
-      .prepare(
-        `SELECT id, tracking_code, status
-         FROM loan_requests
-         WHERE id = ?`
-      )
-      .get(requestId) as
-      | {
-          id: number;
-          tracking_code: string;
-          status: string;
-        }
-      | undefined;
-  
-    if (!request || request.status !== "Picked Up") {
-      return {
-        success: false,
-        message: "Only picked-up equipment can be returned.",
-      };
-    }
-  
-    const cleanNotes = notes.trim();
-    const returnReason =
-      cleanNotes || "Equipment return recorded by Depot Staff.";
-  
-    try {
-      const returnTransaction = db.transaction(() => {
-        const update = db
-          .prepare(
-            `UPDATE loan_requests
-             SET status = 'Returned'
-             WHERE id = ? AND status = 'Picked Up'`
-          )
-          .run(requestId);
-  
-        if (update.changes !== 1) {
-          throw new Error("Request status has changed.");
-        }
-  
-        db.prepare(
-          `INSERT INTO loan_events (
-            loan_request_id,
-            staff_user_id,
-            event_type,
-            event_time,
-            notes
-          ) VALUES (?, ?, ?, ?, ?)`
-        ).run(
-          requestId,
-          session.userId,
-          "Return",
-          new Date().toISOString(),
-          returnReason
-        );
-  
-        db.prepare(
-          `INSERT INTO request_status_history (
-            loan_request_id,
-            previous_status,
-            new_status,
-            changed_by,
-            reason
-          ) VALUES (?, ?, ?, ?, ?)`
-        ).run(
-          requestId,
-          "Picked Up",
-          "Returned",
-          session.userId,
-          returnReason
-        );
-      });
-  
-      returnTransaction();
-  
-      revalidatePath("/depot");
-      revalidatePath("/coordinator");
-      revalidatePath(`/status/${request.tracking_code}`);
-  
-      return {
-        success: true,
-        message: "Equipment return recorded successfully.",
-      };
-    } catch {
-      return {
-        success: false,
-        message: "Unable to record the return. Please try again.",
-      };
-    }
+    return {
+      success: false,
+      message: "Invalid return information.",
+    };
   }
-  
+
+  const request = db
+    .prepare(
+      `SELECT id, tracking_code, status
+       FROM loan_requests
+       WHERE id = ?`
+    )
+    .get(requestId) as
+    | {
+        id: number;
+        tracking_code: string;
+        status: string;
+      }
+    | undefined;
+
+  if (
+    !request ||
+    !["Picked Up", "Overdue"].includes(request.status)
+  ) {
+    return {
+      success: false,
+      message: "Only picked-up or overdue equipment can be returned.",
+    };
+  }
+
+  const previousStatus = request.status;
+  const cleanNotes = notes.trim();
+
+  const returnReason =
+    cleanNotes || "Equipment return recorded by Depot Staff.";
+
+  try {
+    const returnTransaction = db.transaction(() => {
+      const update = db
+        .prepare(
+          `UPDATE loan_requests
+           SET status = 'Returned'
+           WHERE id = ? AND status = ?`
+        )
+        .run(requestId, previousStatus);
+
+      if (update.changes !== 1) {
+        throw new Error("Request status has changed.");
+      }
+
+      db.prepare(
+        `INSERT INTO loan_events (
+          loan_request_id,
+          staff_user_id,
+          event_type,
+          event_time,
+          notes
+        ) VALUES (?, ?, ?, ?, ?)`
+      ).run(
+        requestId,
+        session.userId,
+        "Return",
+        new Date().toISOString(),
+        returnReason
+      );
+
+      db.prepare(
+        `INSERT INTO request_status_history (
+          loan_request_id,
+          previous_status,
+          new_status,
+          changed_by,
+          reason
+        ) VALUES (?, ?, ?, ?, ?)`
+      ).run(
+        requestId,
+        previousStatus,
+        "Returned",
+        session.userId,
+        returnReason
+      );
+    });
+
+    returnTransaction();
+
+    revalidatePath("/depot");
+    revalidatePath("/coordinator");
+    revalidatePath(`/status/${request.tracking_code}`);
+
+    return {
+      success: true,
+      message: "Equipment return recorded successfully.",
+    };
+  } catch {
+    return {
+      success: false,
+      message: "Unable to record the return. Please try again.",
+    };
+  }
+}
