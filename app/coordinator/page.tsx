@@ -149,44 +149,38 @@ async function CoordinatorContent() {
                   </div>
 
                   {/* Potential equipment conflict warning */}
-                  {Boolean(request.has_potential_conflict) &&
-                   (
+                  {Boolean(request.has_potential_conflict) && (
                     <div className="mt-5 rounded-lg border border-amber-300 bg-amber-50 p-4">
                       <p className="font-semibold text-amber-900">
                         Potential booking conflict
                       </p>
 
                       <p className="mt-1 text-sm text-amber-800">
-                        Another pending or active request exists for this
-                        equipment during an overlapping date range.
+                        This request overlaps with another pending or active request for the same equipment.
+                      </p>
+
+                      {request.conflict_tracking_code && (
+                        <div className="mt-3 text-sm text-amber-900">
+                          <p>
+                            <strong>Conflicting request:</strong>{" "}
+                            {request.conflict_tracking_code}
+                          </p>
+                          <p>
+                            <strong>Requester:</strong>{" "}
+                            {request.conflict_requester_name}
+                          </p>
+                          <p>
+                            <strong>Dates:</strong>{" "}
+                            {request.conflict_needed_from} to {request.conflict_needed_until}
+                          </p>
+                        </div>
+                      )}
+
+                      <p className="mt-3 text-sm text-amber-800">
                         Please review both requests before making a decision.
                       </p>
                     </div>
                   )}
-                  
-
-                  <div className="mt-5 grid gap-4 sm:grid-cols-2">
-                    <p className="text-sm text-slate-700">
-                      <strong>Requester:</strong> {request.requester_name}
-                    </p>
-
-                    <p className="text-sm text-slate-700">
-                      <strong>Department:</strong> {request.department}
-                    </p>
-
-                    <p className="text-sm text-slate-700">
-                      <strong>Quantity:</strong> {request.quantity}
-                    </p>
-
-                    <p className="text-sm text-slate-700">
-                      <strong>Dates:</strong> {request.needed_from} to{" "}
-                      {request.needed_until}
-                    </p>
-
-                    <p className="text-sm text-slate-700 sm:col-span-2">
-                      <strong>Purpose:</strong> {request.purpose}
-                    </p>
-                  </div>
 
                   <RequestDecision
                     requestId={request.id}
