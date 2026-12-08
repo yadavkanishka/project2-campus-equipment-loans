@@ -1,0 +1,259 @@
+# AI USAGE LOG — CAMPUS AV & EQUIPMENT LOANS
+
+**Student:** Kanishka yadav, 000924589  
+**Project:** Campus AV & Equipment Loans
+
+## Purpose
+
+I used AI during development to understand project requirements, review files, troubleshoot coding problems, improve application features, and prepare testing procedures. I reviewed the AI suggestions before applying relevant changes to my project.
+
+The prompts below are summaries of the questions and instructions I used, not necessarily exact copies of the original conversations.
+
+---
+
+## 1. Understanding Project Requirements
+
+**AI Tool:** ChatGPT (OpenAI)
+
+**Files Reviewed:**
+- `Start Project 2.txt`
+
+**Question Asked:**
+
+Help me understand the assignment requirements and identify the main features that need to be implemented, including user roles, database functionality, API endpoints, request tracking, and equipment management.
+
+**AI Response:**
+
+ChatGPT broke down the assignment into smaller development requirements and explained the responsibilities of Requesters, Coordinators, and Depot Staff. It also explained the database, request workflow, API, and submission requirements.
+
+**What I Found:**
+
+The project required multiple connected features, not just an equipment request form. Each user role needed different permissions and actions.
+
+**What I Learned:**
+
+I learned how to break a large assignment into smaller tasks and plan the application according to the requirements.
+
+**Further Verification:**
+
+Compare the completed application against the original assignment instructions and confirm that all required features are implemented.
+
+---
+
+## 2. `generateStaticParams` with an Empty Database
+
+**AI Tool:** ChatGPT (OpenAI)
+
+**Files Reviewed:**
+- `app/status/[trackingCode]/page.tsx`
+- `next.config.ts`
+
+**Question Asked:**
+
+My `/status/[trackingCode]` page uses `generateStaticParams` and `cacheComponents: true`. The production build fails when `loan_requests` is empty. How can I fix this without breaking lookups for new tracking codes?
+
+**AI Response:**
+
+ChatGPT explained the interaction between `generateStaticParams`, an empty database, and Next.js Cache Components. It discussed why returning an empty array or removing `generateStaticParams` could cause problems.
+
+**What I Found:**
+
+The status page needed to support production builds even when there were no existing loan requests, while still allowing users to look up newly created tracking codes.
+
+**What I Learned:**
+
+I learned more about static generation, dynamic routes, and how Next.js handles routes generated during the build versus requests handled at runtime.
+
+**Further Verification:**
+
+- Build the application with an empty database.
+- Submit a new loan request.
+- Open the generated tracking URL without rebuilding.
+- Confirm that the new tracking code can be found.
+
+---
+
+## 3. Equipment Booking Conflict Detection
+
+**AI Tool:** ChatGPT (OpenAI)
+
+**Files Reviewed:**
+- `lib/loanRequests.ts`
+- `app/coordinator/page.tsx`
+- `lib/types.ts`
+
+**Question Asked:**
+
+Help me review the SQL query that checks whether another request for the same equipment overlaps with the requested dates. Explain the date-overlap condition and how to exclude the current request.
+
+**AI Response:**
+
+ChatGPT explained date-range overlap logic and why the current request must be excluded from its own conflict check. It also discussed how request statuses affect whether another booking should count as a conflict.
+
+**What I Found:**
+
+Conflict detection needs to consider the equipment, requested date range, and status of other requests.
+
+**What I Learned:**
+
+I learned how SQL date-range comparisons work and why the current request should not be included when checking for other conflicting requests.
+
+**Changes Made:**
+
+Improved the conflict warning to show useful information about the conflicting request, including its tracking code, requester, and dates.
+
+**Further Verification:**
+
+- Test overlapping booking dates.
+- Test back-to-back booking dates.
+- Test requests on the same day.
+- Test one date range contained inside another.
+- Check denied and returned requests.
+- Confirm that a request does not conflict with itself.
+
+The updated TypeScript check and production build passed after the conflict-warning improvement.
+
+---
+
+## 4. Revalidation After Server Actions
+
+**AI Tool:** ChatGPT (OpenAI)
+
+**Files Reviewed:**
+- `app/coordinator/actions.ts`
+- `app/depot/actions.ts`
+- `app/status/[trackingCode]/page.tsx`
+- `app/depot/page.tsx`
+- `next.config.ts`
+
+**Question Asked:**
+
+After a Coordinator approves a request, the status page and Depot list sometimes show old data. I shared my server actions and `revalidatePath` calls and asked which paths needed to be revalidated for `/status/[trackingCode]` and `/depot`, and whether `cacheComponents` changes the revalidation behaviour.
+
+**AI Response:**
+
+ChatGPT reviewed the server actions and explained which affected routes needed revalidation after the request status changed. It also considered the project's `cacheComponents` configuration when discussing the caching and revalidation behaviour.
+
+**What I Found:**
+
+The issue was related to keeping the affected pages up to date after a Coordinator performed an action.
+
+**What I Learned:**
+
+I learned that after a server action changes database information, the relevant pages or routes may need to be revalidated so users see the updated information.
+
+**Further Verifications:**
+
+- Approve a loan request as a Coordinator.
+- Open `/status/[trackingCode]` and check whether the request displays the updated status.
+- Open `/depot` and check whether the updated request information appears in the Depot list.
+- Check whether the updated information is visible without manually restarting the application or rebuilding it.
+
+---
+
+## 5. Loan Status Transition Guards
+
+**AI Tool:** ChatGPT (OpenAI)
+
+**Files Reviewed:**
+- `app/coordinator/actions.ts`
+- `app/depot/actions.ts`
+- `components/coordinator/RequestDecision.tsx`
+- `components/depot/PickupButton.tsx`
+- `components/depot/ReturnButton.tsx`
+
+**Question Asked:**
+
+Help prevent invalid status changes, such as approving an already approved request, picking up a request before approval, or returning equipment before pickup. How can the application prevent repeated or concurrent actions?
+
+**AI Response:**
+
+ChatGPT explained the importance of checking the expected current status before updating a request. It also explained why relying only on interface checks may not protect against repeated or concurrent requests.
+
+**What I Found:**
+
+The loan workflow needs to follow valid status transitions. Users should not be able to skip required steps or repeat completed actions.
+
+**What I Learned:**
+
+I learned how server-side status checks help maintain a consistent workflow and protect database updates.
+
+**Further Verification:**
+
+- Attempt to approve an already approved request.
+- Attempt pickup before approval.
+- Attempt return before pickup.
+- Attempt the same action twice.
+- Test repeated actions from two browser tabs.
+
+---
+
+## 6. Form Validation on the Client and Server
+
+**AI Tool:** ChatGPT (OpenAI)
+
+**Files Reviewed:**
+- `components/RequestForm.tsx`
+- `app/request/actions.ts`
+- `app/request/page.tsx`
+- `lib/types.ts`
+
+**Question Asked:**
+
+Review the loan request form validations for past dates, end dates before start dates, quantities above available stock, blank purposes, and requester name length. Explain why validation is needed on both the client and server.
+
+**AI Response:**
+
+ChatGPT explained the difference between client-side and server-side validation. It recommended checking submitted values on the server even when browser-side validation is already present.
+
+**What I Found:**
+
+Client-side validation alone is not sufficient because users can bypass browser validation. The server must independently check submitted information before saving a request.
+
+**What I Learned:**
+
+I learned why both client-side and server-side validation are important and how they help prevent invalid data from entering the database.
+
+**Further Verification:**
+
+- Submit a request with a past start date.
+- Enter an end date earlier than the start date.
+- Enter a quantity greater than available stock.
+- Leave the purpose blank.
+- Enter a requester name outside the allowed length.
+- Confirm invalid requests are rejected by the server.
+
+---
+
+## 7. API Enable/Disable Setting
+
+**AI Tool:** ChatGPT (OpenAI)
+
+**Files Reviewed:**
+- `app/api/equipment/route.ts`
+- `app/api/equipment/search/route.ts`
+- `lib/settings.ts`
+- `app/coordinator/actions.ts`
+- `components/ApiSettings.tsx`
+
+**Question Asked:**
+
+Help ensure both equipment API endpoints check the `app_settings` value and return a 503 JSON error when the API is disabled. Also review whether caching could cause the endpoints to return data after being disabled.
+
+**AI Response:**
+
+ChatGPT explained why both endpoints must check the application setting and why cached responses should not bypass the API enable/disable control.
+
+**What I Found:**
+
+Both API endpoints need to respect the application setting. When the API is disabled, the endpoints should return an error instead of equipment data.
+
+**What I Learned:**
+
+I learned how API access can be controlled using application settings and why each endpoint needs its own enforcement.
+
+**Changes and Verification Performed:**
+
+- Tested the API while enabled and received a successful HTTP response.
+- Disabled the API and received HTTP 503.
+- Re-enabled the API and confirmed that it returned successfully.
