@@ -1,5 +1,6 @@
 
 import { Suspense } from "react";
+import Link from "next/link";
 import { login } from "./actions";
 
 interface LoginPageProps {
@@ -105,6 +106,15 @@ async function LoginForm({ searchParams }: LoginPageProps) {
         <p className="mt-6 text-center text-sm text-slate-500">
           Authorized Coordinator and Depot Staff only.
         </p>
+
+        <div className="mt-4 text-center">
+          <Link
+            href="/"
+            className="text-sm font-semibold text-blue-800 transition hover:text-blue-950 hover:underline"
+          >
+            ← Back to Home
+          </Link>
+        </div>
       </div>
     </main>
   );

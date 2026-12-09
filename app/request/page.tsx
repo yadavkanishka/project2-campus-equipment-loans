@@ -1,4 +1,5 @@
 
+import Link from "next/link";
 import { getActiveEquipment } from "@/lib/equipment";
 import RequestForm from "@/components/RequestForm";
 
@@ -24,6 +25,15 @@ export default async function RequestPage() {
 
         <div className="mt-10 rounded-2xl border border-slate-200 bg-white p-8 shadow-sm">
           <RequestForm equipment={equipment} />
+        </div>
+
+        <div className="mt-6 text-center">
+          <Link
+            href="/"
+            className="text-sm font-semibold text-blue-800 transition hover:text-blue-950 hover:underline"
+          >
+            ← Back to Home
+          </Link>
         </div>
       </div>
     </main>

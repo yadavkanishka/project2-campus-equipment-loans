@@ -35,17 +35,19 @@ Extract the submitted ZIP file and open the `project2-campus-equipment-loans` fo
 
 ### Step 2: Install Dependencies
 
+Make sure Node.js v22.23.5 is installed.
+
 Run:
 
 ```bash
-npm install
+npm ci
 ```
 
 ### Step 3: Environment Configuration
 
 The submitted project includes a `.env.local` file containing the `SESSION_SECRET` required by the application.
 
-Keep this file in the project root directory.
+Keep this file in the project root directory. No additional environment file configuration is required.
 
 ### Step 4: Set Up the Database
 
@@ -136,7 +138,7 @@ Create a production build:
 npm run build
 ```
 
-Start the production application:
+Start the production application after building:
 
 ```bash
 npm start
