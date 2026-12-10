@@ -3,6 +3,7 @@ import { Suspense } from "react";
 import { requireRole } from "@/lib/permissions";
 import { logout } from "@/app/login/actions";
 import { getDepotLoanRequests } from "@/lib/depot";
+import { getAllLoanRequests } from "@/lib/loanRequests";
 import PickupButton from "@/components/depot/PickupButton";
 import ReturnButton from "@/components/depot/ReturnButton";
 
@@ -25,11 +26,11 @@ export default function DepotPage() {
 
 // Load protected Depot Staff data inside Suspense.
 async function DepotContent() {
-  // Wait for a real request before checking the user's session.
   await connection();
 
   const session = await requireRole("Depot Staff");
   const requests = await getDepotLoanRequests();
+  const allRequests = await getAllLoanRequests();
 
   const approvedRequests = requests.filter(
     (request) => request.status === "Approved"
@@ -41,6 +42,18 @@ async function DepotContent() {
       request.status === "Picked Up" ||
       request.status === "Overdue"
   );
+
+  // Dashboard summary counts.
+  const totalRequests = allRequests.length;
+  const pickedUpCount = allRequests.filter(
+    (request) => request.status === "Picked Up"
+  ).length;
+  const returnedCount = allRequests.filter(
+    (request) => request.status === "Returned"
+  ).length;
+  const overdueCount = allRequests.filter(
+    (request) => request.status === "Overdue"
+  ).length;
 
   return (
     <main className="min-h-screen bg-slate-50 px-6 py-12">
@@ -67,33 +80,50 @@ async function DepotContent() {
           </button>
         </form>
 
-        {/* Summary cards */}
-        <div className="mt-10 grid gap-6 sm:grid-cols-2">
+        {/* Dashboard summary cards */}
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="text-lg font-bold text-slate-900">
-              Approved for Pickup
+            <h2 className="text-sm font-semibold text-slate-600">
+              Total Requests
             </h2>
-
-            <p className="mt-3 text-3xl font-bold text-blue-800">
-              {approvedRequests.length}
-            </p>
-
-            <p className="mt-2 text-sm text-slate-600">
-              Requests waiting for equipment pickup.
+            <p className="mt-3 text-3xl font-bold text-slate-950">
+              {totalRequests}
             </p>
           </div>
 
           <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="text-lg font-bold text-slate-900">
-              Awaiting Return / Overdue
+            <h2 className="text-sm font-semibold text-slate-600">
+              Awaiting Pickup
             </h2>
-
             <p className="mt-3 text-3xl font-bold text-blue-800">
-              {returnRequests.length}
+              {approvedRequests.length}
             </p>
+          </div>
 
-            <p className="mt-2 text-sm text-slate-600">
-              Equipment currently checked out or overdue.
+          <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h2 className="text-sm font-semibold text-slate-600">
+              Picked Up
+            </h2>
+            <p className="mt-3 text-3xl font-bold text-amber-700">
+              {pickedUpCount}
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h2 className="text-sm font-semibold text-slate-600">
+              Returned
+            </h2>
+            <p className="mt-3 text-3xl font-bold text-purple-800">
+              {returnedCount}
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h2 className="text-sm font-semibold text-slate-600">
+              Overdue
+            </h2>
+            <p className="mt-3 text-3xl font-bold text-red-700">
+              {overdueCount}
             </p>
           </div>
         </div>

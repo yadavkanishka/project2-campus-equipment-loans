@@ -34,6 +34,21 @@ async function CoordinatorContent() {
   const requests = await getAllLoanRequests();
   const apiEnabled = isApiEnabled();
 
+  // Dashboard summary counts.
+  const totalRequests = requests.length;
+
+  const pendingCount = requests.filter(
+    (request) => request.status === "Pending"
+  ).length;
+
+  const awaitingPickupCount = requests.filter(
+    (request) => request.status === "Approved"
+  ).length;
+
+  const deniedCount = requests.filter(
+    (request) => request.status === "Denied"
+  ).length;
+
   return (
     <main className="min-h-screen bg-slate-50 px-6 py-12">
       <div className="mx-auto max-w-6xl">
@@ -60,31 +75,40 @@ async function CoordinatorContent() {
         </form>
 
         {/* Dashboard summary cards */}
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
           <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="text-lg font-bold text-slate-900">
-              Loan Requests
+            <h2 className="text-sm font-semibold text-slate-600">
+              Total Requests
             </h2>
-            <p className="mt-2 text-sm text-slate-600">
-              Review incoming equipment requests.
+            <p className="mt-3 text-3xl font-bold text-slate-950">
+              {totalRequests}
             </p>
           </div>
 
           <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="text-lg font-bold text-slate-900">
-              Approvals
+            <h2 className="text-sm font-semibold text-slate-600">
+              Pending Review
             </h2>
-            <p className="mt-2 text-sm text-slate-600">
-              Approve or deny requests with a reason.
+            <p className="mt-3 text-3xl font-bold text-amber-700">
+              {pendingCount}
             </p>
           </div>
 
           <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h2 className="text-lg font-bold text-slate-900">
-              Equipment
+            <h2 className="text-sm font-semibold text-slate-600">
+              Awaiting Pickup
             </h2>
-            <p className="mt-2 text-sm text-slate-600">
-              Review the campus equipment inventory.
+            <p className="mt-3 text-3xl font-bold text-blue-800">
+              {awaitingPickupCount}
+            </p>
+          </div>
+
+          <div className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
+            <h2 className="text-sm font-semibold text-slate-600">
+              Denied
+            </h2>
+            <p className="mt-3 text-3xl font-bold text-red-700">
+              {deniedCount}
             </p>
           </div>
         </div>
@@ -145,7 +169,6 @@ async function CoordinatorContent() {
                     >
                       {request.status}
                     </span>
-
                   </div>
 
                   {/* Potential equipment conflict warning */}
@@ -171,7 +194,8 @@ async function CoordinatorContent() {
                           </p>
                           <p>
                             <strong>Dates:</strong>{" "}
-                            {request.conflict_needed_from} to {request.conflict_needed_until}
+                            {request.conflict_needed_from} to{" "}
+                            {request.conflict_needed_until}
                           </p>
                         </div>
                       )}
@@ -186,6 +210,7 @@ async function CoordinatorContent() {
                     requestId={request.id}
                     status={request.status}
                   />
+
                   {request.status === "Picked Up" && (
                     <OverdueButton
                       requestId={request.id}
